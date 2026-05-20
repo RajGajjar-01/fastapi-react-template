@@ -3,15 +3,15 @@ name = "backend"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
     "cryptography>=46.0.7",
     "email-validator>=2.3.0",
     "fastapi>=0.136.0",
     "fastapi-cli>=0.0.24",
     "httpx>=0.28.1",
-    "psycopg2-binary>=2.9.11",
     "pydantic-settings>=2.13.1",
     "pyjwt>=2.12.1",
     "python-dotenv>=1.2.2",
@@ -27,3 +27,37 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.11",
 ]
+
+[tool.ruff]
+target-version = "py313"
+exclude = ["alembic"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes (unused imports, vars)
+    "I",      # isort (import sorting)
+    "B",      # flake8-bugbear (common bugs)
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade (modernize syntax)
+    "T201",   # ban print() statements
+]
+ignore = [
+    "E501",   # line too long (ruff format handles it)
+    "B008",   # function calls in argument defaults (FastAPI uses this)
+    "B904",   # allow raising HTTPException without `from e`
+]
+
+[tool.ruff.lint.isort]
+known-third-party = ["fastapi", "pydantic", "sqlalchemy"]
+
+[tool.mypy]
+strict = true
+exclude = ["venv", ".venv", "alembic"]
+
+[tool.uv.scripts]
+lint   = "ruff check ."
+format = "ruff format ."
+type   = "mypy app"
+test   = "pytest"
